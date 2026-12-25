@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Well Do You Know Her?</title>
+<style>
+:root{--plum:#43283f;--pink:#f4dce8;--rose:#c66b91;--cream:#fffafc;--ink:#392b37;--muted:#806e7b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff7fb,#f8e8f0);font-family:Georgia,serif;color:var(--ink);min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:22px 15px 48px}
+header{background:var(--plum);color:#fff0f7;border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 12px 30px #5d34521c}
+header .heart{font-size:28px}h1{font-size:clamp(27px,6vw,42px);margin:9px 0}header p{margin:7px 0;color:#f2dce8;line-height:1.5}
+.panel{background:#fff;border:1px solid #f0dce7;border-radius:20px;padding:20px;margin-top:18px;box-shadow:0 8px 24px #5d34520c}
+h2{font-size:22px;margin:0 0 10px}.muted{color:var(--muted);font:14px/1.5 Arial,sans-serif}
+button{border:0;border-radius:13px;padding:13px 18px;background:var(--rose);color:white;font-weight:700;font-size:15px;cursor:pointer}
+button.secondary{background:#f4e7ee;color:var(--plum)}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.progress{height:7px;background:#f2e6ed;border-radius:99px;overflow:hidden;margin:14px 0}.bar{height:100%;width:0;background:var(--rose);transition:width .2s}
+.q{padding:17px 0;border-bottom:1px solid #f1e7ed}.q:last-child{border:0}.q strong{display:block;font-size:17px;line-height:1.4;margin-bottom:12px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid #eee2e9;border-radius:12px;margin:7px 0;font:15px/1.35 Arial,sans-serif;cursor:pointer}
+.opt:has(input:checked){background:#fff1f7;border-color:#d98cac}.opt input{accent-color:#bd5f87;margin-top:2px}
+input[type=text]{width:100%;padding:13px;border:1px solid #e7d5df;border-radius:12px;font-size:16px;margin:8px 0 14px}
+.hidden{display:none}.score{font-size:54px;color:var(--rose);font-weight:bold;text-align:center;margin:10px}.result{text-align:center;padding:18px;background:#fff3f8;border-radius:16px}
+footer{text-align:center;color:var(--muted);font:12px Arial,sans-serif;margin:20px}
+@media(min-width:600px){.panel{padding:25px}}
+</style>
+</head>
+<body><main>
+<header><div class="heart">♡ ♡ ♡</div><h1>How Well Do You Know Her?</h1><p>A little game made with love.<br>40 questions • One girlfriend • No changing answers!</p></header>
+<section id="setup" class="panel">
+<h2>First, create your secret answer key 💗</h2>
+<p class="muted">Choose the answers that describe you. Your boyfriend will get the same questions, then the game will compare his choices with yours.</p>
+<label for="creator"><b>Your nickname (optional)</b></label>
+<input id="creator" type="text" maxlength="30" placeholder="e.g. Luna">
+<div id="setupQs"></div>
+<div class="progress"><div id="setupBar" class="bar"></div></div>
+<p class="muted" id="setupCount">0 of 40 answers selected</p>
+<div class="actions"><button id="makeLink" disabled>Create his quiz link</button></div>
+<div id="linkBox" class="hidden">
+<p><b>Your quiz is ready!</b></p>
+<p class="muted">Copy this link and send it to him. When he finishes, he'll see his score and can send you his result.</p>
+<input id="shareLink" readonly>
+<div class="actions"><button id="copyLink">Copy quiz link</button><button class="secondary" id="preview">Preview his quiz</button></div>
+<p class="muted">For a working link between different phones, this page must first be published online (for example with GitHub Pages). The file itself works offline on your phone.</p>
+</div>
+</section>
+<section id="take" class="panel hidden">
+<h2 id="takeTitle">Your turn, boyfriend 😏</h2>
+<p class="muted">Choose the answer you think she picked. One answer per question. Be honest!</p>
+<div id="takeQs"></div>
+<div class="progress"><div id="takeBar" class="bar"></div></div>
+<p class="muted" id="takeCount">0 of 40 answered</p>
+<div class="actions"><button id="submit" disabled>See my score ❤️</button></div>
+</section>
+<section id="results" class="panel hidden">
+<h2>Your results 💌</h2>
+<div class="result"><div class="muted">YOUR SCORE</div><div class="score" id="score">0/40</div><h2 id="verdict"></h2><p id="resultText"></p></div>
+<h3>Answer review</h3><div id="review"></div>
+<div class="actions"><button id="copyResult">Copy results to send her</button></div>
+</section>
+<footer>Made for two people choosing each other, one question at a time. ♡</footer>
+</main>
+<script>
+const questions = [
+["If I suddenly appeared beside you right now, what would I want first?",["A long hug","A forehead kiss","Holding hands","A tight cuddle"]],
+["What's my biggest weakness when it comes to you?",["Your voice","Your smile","Your attention","Your affection"]],
+["When do I miss you the most?",["Before sleeping","When something funny happens","When we're not texting","Randomly throughout the day"]],
+["If we had 24 hours together, what would I choose?",["Stay indoors and cuddle","Go on a romantic adventure","Cook and watch movies","Explore somewhere new"]],
+["What do I secretly wish you did more often?",["Send voice notes","Give compliments","Surprise me with gifts","Initiate romantic conversations"]],
+["Which situation would make me most jealous?",["Someone constantly complimenting you","Someone making you laugh too much","Someone getting more of your attention","Someone flirting with you"]],
+["If I said I needed attention, what would I want you to do?",["Call me immediately","Send sweet messages","Ask what's wrong","Give me undivided attention"]],
+["Which romantic moment would I choose?",["Our first proper kiss","Watching the sunset","Dancing together","Falling asleep while talking"]],
+["What do I find most attractive?",["Playfulness","Affection","Confidence","Understanding"]],
+["If I stole your hoodie, what would I do?",["Keep it forever","Return it eventually","Wear it whenever I miss you","Pretend I didn't steal it"]],
+["Who would fall asleep first during a late-night call?",["You","Me","Both of us","Neither of us"]],
+["If I challenged you to a staring contest, what would I do?",["Try to win","Start laughing","Get shy","Tease you until you look away"]],
+["What's my favourite kind of affection?",["Holding hands","Hugs","Forehead kisses","Cuddling"]],
+["If I said I had a surprise for you, what would it probably be?",["A gift","A romantic date","A sweet confession","Something unexpected"]],
+["What would you struggle to resist about me?",["My innocent face","My teasing","My random affection","My voice"]],
+["What scares me most about relationships?",["Losing someone I love","Being misunderstood","Growing apart","Not feeling appreciated"]],
+["After an argument, what would I prefer?",["Talk immediately","Take time, then talk","Receive reassurance first","Solve it together"]],
+["What makes me feel most loved?",["Receiving gifts","Quality time","Words of affirmation","Acts of service"]],
+["What would I never want us to lose?",["Our friendship","Our communication","Our romance","Our ability to laugh together"]],
+["Which part of our relationship would I relive?",["The beginning","Our funniest conversations","Our romantic moments","Every first we've experienced"]],
+["What's the quickest way to get me out of a bad mood?",["A sweet message","A phone call","A thoughtful gift","Time and reassurance"]],
+["If I say 'I'm fine', what am I most likely expecting?",["Believe me immediately","Ask what's wrong","Give me affection","Notice my mood"]],
+["What's my biggest relationship pet peeve?",["Being ignored","Broken promises","Lack of effort","Poor communication"]],
+["What would make me feel extra special?",["A surprise visit","A handwritten letter","A planned date","A thoughtful gift for no reason"]],
+["Which nickname would I love most?",["Princess","Baby","Your favourite person","A unique personal nickname"]],
+["What kind of message would make me blush?",["A genuine compliment","A romantic paragraph","A playful teasing message","A message saying you can't wait to see me"]],
+["What would I choose after a stressful day?",["A long phone call","Quiet time together","A surprise gift","Someone listening to me"]],
+["What's my ideal first morning together?",["Breakfast together","Morning prayers together","A long conversation","A spontaneous adventure"]],
+["Which would hurt my feelings most?",["Forgetting an important date","Not keeping a promise","Feeling like an option","Not being listened to"]],
+["What's my favourite type of date?",["A fancy dinner","A simple picnic","An adventurous outing","A cosy movie date"]],
+["If I could read your mind for one minute, what would I check first?",["How much you love me","What you think about me","Whether you miss me","What you're planning for us"]],
+["What would I most likely keep as a memory forever?",["Your handwritten letter","Our first date memories","A meaningful gift","A special voice note"]],
+["What would I do if you suddenly became extra romantic?",["Blush and get shy","Tease you","Become even more romantic","Pretend I'm not impressed"]],
+["Which future experience would excite me most?",["Travelling together","Building a home together","Starting a project together","Exploring new places together"]],
+["What's my biggest sign that I need reassurance?",["I become unusually quiet","I ask many questions","I reply shortly","I ask whether you still love me"]],
+["If we spent a whole day without phones, what would I choose?",["Talk about everything","Go somewhere together","Play games and laugh","Cook and do activities together"]],
+["What would I most likely do when I miss you badly?",["Call you","Send random messages","Look through our memories","Imagine our next meeting"]],
+["Which gift would mean the most to me?",["A personalised scrapbook","A piece of jewellery","A handwritten devotion book","A surprise experience"]],
+["What do I value most in love?",["Consistency","Romance","Honesty","Effort"]],
+["What's one thing I would want us to improve?",["Communication","Understanding each other","Spending quality time","Expressing affection more often"]]
+];
+const letters=["A","B","C","D"];
+const $=id=>document.getElementById(id);
+let key=[],answers=[],quizName="your girlfriend";
+function renderQuestions(target,mode,values=[]){
+  $(target).innerHTML=questions.map((q,i)=>`<div class="q"><strong>${i+1}. ${q[0]}</strong>${q[1].map((v,j)=>`<label class="opt"><input type="radio" name="${mode}${i}" value="${j}" ${values[i]===j?"checked":""}><span>${letters[j]}. ${v}</span></label>`).join("")}</div>`).join("");
+  $(target).querySelectorAll("input").forEach(el=>el.addEventListener("change",()=>mode==="setup"?updateSetup():updateTake()));
+}
+function readAnswers(mode){return questions.map((q,i)=>{let el=document.querySelector(`input[name="${mode}${i}"]:checked`);return el?Number(el.value):null})}
+function updateSetup(){key=readAnswers("setup");let n=key.filter(v=>v!==null).length;$("setupCount").textContent=`${n} of 40 answers selected`;$("setupBar").style.width=(n/40*100)+"%";$("makeLink").disabled=n!==40}
+function updateTake(){answers=readAnswers("take");let n=answers.filter(v=>v!==null).length;$("takeCount").textContent=`${n} of 40 answered`;$("takeBar").style.width=(n/40*100)+"%";$("submit").disabled=n!==40}
+function encode(obj){return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function decode(s){s=s.replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(decodeURIComponent(escape(atob(s))))}
+function showTake(data){key=data.k;quizName=data.n||"your girlfriend";$("setup").classList.add("hidden");$("take").classList.remove("hidden");$("takeTitle").textContent=`How well do you know ${quizName}? 😏`;renderQuestions("takeQs","take");window.scrollTo(0,0)}
+function finish(){answers=readAnswers("take");let score=answers.filter((v,i)=>v===key[i]).length;$("take").classList.add("hidden");$("results").classList.remove("hidden");$("score").textContent=`${score}/40`;let verdict=score>=36?"He knows his girl! 💗":score>=30?"Very attentive ❤️":score>=22?"You're learning each other.":score>=12?"More dates and conversations needed 😂":"Sir… time to pay attention! 😭";$("verdict").textContent=verdict;$("resultText").textContent=`You matched ${score} out of 40 of ${quizName}'s answers.`;$("review").innerHTML=questions.map((q,i)=>`<div class="q"><strong>${i+1}. ${q[0]}</strong><p class="muted">${answers[i]===key[i]?"✓ Match":"✗ Different answers"} — You chose ${letters[answers[i]]}: ${q[1][answers[i]]}</p></div>`).join("");$("copyResult").onclick=()=>{let txt=`I scored ${score}/40 on How Well Do You Know Her? 💗\n${verdict}\n\n`+questions.map((q,i)=>`${i+1}. ${answers[i]===key[i]?"Match":"Different"} — I chose ${letters[answers[i]]}: ${q[1][answers[i]]}; her answer was ${letters[key[i]]}.`).join("\n");navigator.clipboard.writeText(txt).then(()=>$("copyResult").textContent="Copied! Send it to her 💗").catch(()=>prompt("Copy your results:",txt))};window.scrollTo(0,0)}
+$("makeLink").onclick=()=>{key=readAnswers("setup");quizName=$("creator").value.trim()||"your girlfriend";let payload=encode({k:key,n:quizName});let url=location.href.split("#")[0]+"#play="+payload;$("shareLink").value=url;$("linkBox").classList.remove("hidden");$("copyLink").onclick=()=>navigator.clipboard.writeText(url).then(()=>$("copyLink").textContent="Copied! 💗").catch(()=>{$("shareLink").select();document.execCommand("copy");$("copyLink").textContent="Copied! 💗"});$("preview").onclick=()=>showTake({k:key,n:quizName})};
+$("submit").onclick=finish;
+const hash=location.hash;if(hash.startsWith("#play=")){try{showTake(decode(hash.slice(6)))}catch(e){renderQuestions("setupQs","setup");}}
+else renderQuestions("setupQs","setup");
+</script></body></html>
